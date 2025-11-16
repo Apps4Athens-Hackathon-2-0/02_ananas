@@ -84,6 +84,8 @@ export default function LogoAnimation({
             className="object-contain"
             style={{
               filter: 'drop-shadow(0 10px 20px rgba(59, 130, 246, 0.3))',
+              width: 'auto',
+              height: 'auto',
             }}
           />
         </div>

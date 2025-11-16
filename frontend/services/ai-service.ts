@@ -37,6 +37,7 @@ class AIService {
     }
   ): Promise<AIQueryResponse | null> {
     console.log('🤖 Processing AI query:', query);
+    console.log('📍 Context:', context);
     
     try {
       const request: AIQueryRequest = {
@@ -46,17 +47,24 @@ class AIService {
         additional_context: context?.additionalContext,
       };
 
+      console.log('📤 Sending AI request:', request);
       const response = await apiClient.queryAI(request);
       
       if (response) {
         console.log('✅ AI response received:', response);
+        console.log('📝 Response text:', response.response);
+        console.log('🔧 Tool calls:', response.tool_calls);
         return response;
       } else {
-        console.error('❌ AI query failed');
+        console.error('❌ AI query failed - no response received');
         return null;
       }
     } catch (error) {
       console.error('❌ AI query error:', error);
+      if (error instanceof Error) {
+        console.error('Error message:', error.message);
+        console.error('Error stack:', error.stack);
+      }
       return null;
     }
   }
@@ -135,6 +143,7 @@ class AIService {
     type: 'weather' | 'traffic' | 'events' | 'location' | 'general';
     response: AIQueryResponse | null;
   }> {
+    console.log('🔍 SmartSearch called with:', { query, searchType, context });
     const lowerQuery = query.toLowerCase();
 
     // Determine query type
@@ -171,26 +180,39 @@ class AIService {
     }
 
     console.log('🔍 Query type detected:', queryType);
+    console.log('🔍 Search type:', searchType);
 
     let response: AIQueryResponse | null = null;
 
     if (searchType === 'ai') {
+      console.log('🤖 Using AI Agent for query processing');
       // Use AI Agent for all queries
-      switch (queryType) {
-        case 'weather':
-          response = await this.getWeather(context?.location || '', context?.date);
-          break;
-        case 'traffic':
-          response = await this.getTraffic(context?.location || '', context?.date);
-          break;
-        case 'events':
-          response = await this.getEvents(context?.location || '', context?.date);
-          break;
-        case 'location':
-          response = await this.resolveLocation(query);
-          break;
-        default:
-          response = await this.query(query, context);
+      try {
+        switch (queryType) {
+          case 'weather':
+            console.log('🌤️ Routing to weather endpoint');
+            response = await this.getWeather(context?.location || '', context?.date);
+            break;
+          case 'traffic':
+            console.log('🚦 Routing to traffic endpoint');
+            response = await this.getTraffic(context?.location || '', context?.date);
+            break;
+          case 'events':
+            console.log('🎉 Routing to events endpoint');
+            response = await this.getEvents(context?.location || '', context?.date);
+            break;
+          case 'location':
+            console.log('📍 Routing to location resolution endpoint');
+            response = await this.resolveLocation(query);
+            break;
+          default:
+            console.log('💬 Routing to general query endpoint');
+            response = await this.query(query, context);
+        }
+        console.log('✅ AI Agent response:', response);
+      } catch (error) {
+        console.error('❌ Error during AI Agent processing:', error);
+        throw error;
       }
     } else {
       // Classic search - just return the query as-is
@@ -203,6 +225,7 @@ class AIService {
       };
     }
 
+    console.log('📦 SmartSearch returning:', { type: queryType, response });
     return {
       type: queryType,
       response,

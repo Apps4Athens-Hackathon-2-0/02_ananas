@@ -420,29 +420,37 @@ export default function SearchBar({ onSubmit, onRouteUpdate, onAIResponse, mapIn
       
       setIsProcessing(true)
       setResponse('🔄 Processing your request...')
-      // Don't show toast for "Processing" - wait for actual response
+      console.log('🤖 [SearchBar] Starting AI search for:', query)
       
       try {
         onSubmit?.(query)
         
-        console.log('🤖 Using AI search for:', query)
+        console.log('🤖 [SearchBar] Calling aiService.smartSearch...')
         const result = await aiService.smartSearch(query, 'ai')
+        console.log('🤖 [SearchBar] smartSearch result:', result)
         
         if (result.response) {
           const aiResponse = result.response
+          console.log('🤖 [SearchBar] AI Response received:', aiResponse)
+          console.log('📝 Response text:', aiResponse.response)
+          console.log('🔧 Tool calls:', aiResponse.tool_calls)
+          
           setResponse(aiResponse.response)
           onAIResponse?.(aiResponse)
           
           // Check if the response contains route information
           if (aiResponse.tool_calls && aiResponse.tool_calls.length > 0) {
+            console.log('🔍 [SearchBar] Checking tool calls for route...')
             const routeTool = aiResponse.tool_calls.find(
               (tool: any) => tool.tool === 'multi_destination_route'
             )
             
             if (routeTool && routeTool.result) {
+              console.log('🗺️ [SearchBar] Route found in tool calls:', routeTool.result)
               // AI returned a route - display it
               const route = routeTool.result
               if (route && route.steps && mapInstance) {
+                console.log('🗺️ [SearchBar] Displaying route on map')
                 mapService.displayRouteOnMap(mapInstance, route)
                 onRouteUpdate?.(route)
                 showToastNotification(
@@ -450,32 +458,44 @@ export default function SearchBar({ onSubmit, onRouteUpdate, onAIResponse, mapIn
                   6000
                 )
               } else {
+                console.log('✅ [SearchBar] Route received but no steps or no map instance')
                 showToastNotification(`✅ ${aiResponse.response}`, 5000)
               }
             } else {
+              console.log('✅ [SearchBar] No route in tool calls')
               showToastNotification(`✅ ${aiResponse.response}`, 5000)
             }
           } else {
+            console.log('✅ [SearchBar] No tool calls in response')
             showToastNotification(`✅ ${aiResponse.response}`, 5000)
           }
           
           // Auto-close modal after short delay
           setTimeout(() => {
+            console.log('🔄 [SearchBar] Auto-closing modal')
             setQuery('')
             setIsOpen(false)
             setResponse('')
           }, 3000)
         } else {
-          setResponse('❌ Failed to get AI response. Please try again.')
-          showToastNotification('❌ Failed to get AI response. Please try again.')
+          console.error('❌ [SearchBar] No response in result')
+          const errorMsg = 'Failed to get AI response. Please try again.'
+          setResponse(`❌ ${errorMsg}`)
+          showToastNotification(`❌ ${errorMsg}`)
         }
       } catch (error) {
-        console.error('❌ Search error:', error)
+        console.error('❌ [SearchBar] Search error:', error)
+        if (error instanceof Error) {
+          console.error('Error name:', error.name)
+          console.error('Error message:', error.message)
+          console.error('Error stack:', error.stack)
+        }
         const errorMsg = error instanceof Error ? error.message : 'An error occurred'
         setResponse(`❌ Error: ${errorMsg}`)
         showToastNotification(`❌ Error: ${errorMsg}`)
       } finally {
         setIsProcessing(false)
+        console.log('✅ [SearchBar] AI search completed, isProcessing set to false')
       }
     }
   }
@@ -821,35 +841,59 @@ export default function SearchBar({ onSubmit, onRouteUpdate, onAIResponse, mapIn
                   </Button>
                 </div>
               ) : (
-                <div className="flex items-center gap-3">
-                  <input
-                    type="text"
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                    placeholder="Type or speak..."
-                    className="flex-1 outline-none text-base px-4 py-3 bg-gray-100 rounded-lg"
-                    autoFocus
-                  />
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    onClick={handleVoiceSearch}
-                    className={`h-12 w-12 transition ${isListening ? 'bg-red-500 text-white' : 'text-gray-600 hover:bg-gray-200'}`}
-                    title="Voice input"
-                  >
-                    <Mic size={22} />
-                  </Button>
-                  <Button
-                    type="submit"
-                    variant="ghost"
-                    size="icon"
-                    className="h-12 w-12 text-blue-600 hover:bg-blue-100"
-                    title="Send"
-                    disabled={isProcessing || !query.trim()}
-                  >
-                    <Send size={22} />
-                  </Button>
+                <div className="space-y-4">
+                  <div className="flex items-center gap-3">
+                    <input
+                      type="text"
+                      value={query}
+                      onChange={(e) => setQuery(e.target.value)}
+                      placeholder="Ask me anything... (e.g., 'What's the weather today?', 'Find restaurants nearby')"
+                      className="flex-1 outline-none text-base px-4 py-3 bg-gray-100 rounded-lg"
+                      autoFocus
+                    />
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      onClick={handleVoiceSearch}
+                      className={`h-12 w-12 transition ${isListening ? 'bg-red-500 text-white' : 'text-gray-600 hover:bg-gray-200'}`}
+                      title="Voice input"
+                    >
+                      <Mic size={22} />
+                    </Button>
+                    <Button
+                      type="submit"
+                      variant="ghost"
+                      size="icon"
+                      className="h-12 w-12 text-blue-600 hover:bg-blue-100"
+                      title="Send"
+                      disabled={isProcessing || !query.trim()}
+                    >
+                      <Send size={22} />
+                    </Button>
+                  </div>
+
+                  {/* AI Response Display */}
+                  {response && (
+                    <div className={`p-4 rounded-lg border ${
+                      response.startsWith('❌') 
+                        ? 'bg-red-50 border-red-200' 
+                        : response.startsWith('🔄')
+                        ? 'bg-blue-50 border-blue-200'
+                        : 'bg-green-50 border-green-200'
+                    }`}>
+                      <p className="text-sm text-gray-800 whitespace-pre-wrap">
+                        {response}
+                      </p>
+                      {isProcessing && (
+                        <div className="flex gap-1 justify-start mt-2">
+                          <div className="w-2 h-2 bg-blue-500 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
+                          <div className="w-2 h-2 bg-blue-500 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
+                          <div className="w-2 h-2 bg-blue-500 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
               )}
             </form>
