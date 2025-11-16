@@ -1,0 +1,81 @@
+# Backend API Requirements
+# Google Maps + OASA Integration + AI Agent (Unified)
+
+# Web Framework
+fastapi==0.115.5
+uvicorn[standard]==0.32.1
+pydantic==2.12.4
+pydantic-core==2.41.5
+
+# Google Maps API
+googlemaps==4.10.0
+
+# Google AI (Gemini) - for AI Agent
+google-genai==1.50.1
+google-generativeai==0.8.5
+google-auth==2.43.0
+google-auth-httplib2==0.2.0
+
+# LangChain for AI Tool Usage
+langchain==0.3.13
+langchain-google-genai==2.0.8
+langchain-core==0.3.28
+langchain-community==0.3.13
+
+# Web Scraping - for AI Agent
+beautifulsoup4==4.14.2
+lxml==6.0.2
+soupsieve==2.8
+
+# Geocoding and Location
+geopy==2.4.1
+
+# Async HTTP Client (for concurrent requests)
+aiohttp==3.13.2
+aiohappyeyeballs==2.6.1
+aiosignal==1.4.0
+
+# HTTP Requests
+requests==2.32.5
+httpx==0.28.1
+httpcore==1.0.9
+certifi==2025.11.12
+charset-normalizer==3.4.4
+idna==3.11
+urllib3==2.5.0
+
+# WebSockets Support
+websockets==15.0.1
+
+# Date/Time Handling
+python-dateutil==2.9.0.post0
+pytz==2024.1
+
+# Environment Variables
+python-dotenv==1.2.1
+
+# Caching & Performance
+cachetools==6.2.2
+tenacity==9.1.2
+propcache==0.4.1
+
+# SSL & Security
+rsa==4.9.1
+pyasn1==0.6.1
+pyasn1-modules==0.4.2
+
+# Type Hints
+typing-extensions==4.15.0
+typing-inspection==0.4.2
+annotated-types==0.7.0
+
+# Data Structures
+frozenlist==1.8.0
+multidict==6.7.0
+yarl==1.22.0
+attrs==25.4.0
+
+# Core Dependencies
+anyio==4.11.0
+sniffio==1.3.1
+h11==0.16.0
